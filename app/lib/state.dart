@@ -80,10 +80,20 @@ class AppState extends ChangeNotifier {
     }
     await vault.saveUserName(me!.name);
     if (me!.storePubKey.isNotEmpty) await prefs.setStorePubKey(me!.storePubKey);
-    await Notifications.requestPermission();
+    // Go to the catalog first. The permission dialog's future may never
+    // complete on some devices, so it must not gate the screen change.
     phase = Phase.ready;
     notifyListeners();
-    await BackgroundUpdates.schedule(prefs.checkHours);
+    unawaited(_afterSignIn());
+  }
+
+  Future<void> _afterSignIn() async {
+    try {
+      await Notifications.requestPermission().timeout(const Duration(seconds: 30));
+    } catch (_) {}
+    try {
+      await BackgroundUpdates.schedule(prefs.checkHours).timeout(const Duration(seconds: 15));
+    } catch (_) {}
     await refresh();
   }
 
