@@ -32,6 +32,8 @@ class PlatformInstaller {
     return m.map((k, v) => MapEntry(k, (v as num).toInt()));
   }
 
+  /// This app's own "versionName (versionCode)".
+  Future<String> selfVersion() async => await _ch.invokeMethod<String>('selfVersion') ?? '';
   Future<int> sdkInt() async => await _ch.invokeMethod<int>('sdkInt') ?? 0;
   Future<bool> canInstall() async => await _ch.invokeMethod<bool>('canInstall') ?? false;
   Future<void> openInstallSettings() => _ch.invokeMethod('openInstallSettings');

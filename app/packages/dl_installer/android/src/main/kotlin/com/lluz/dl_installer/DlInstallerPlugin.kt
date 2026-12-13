@@ -45,6 +45,11 @@ class DlInstallerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     }
                     result.success(out)
                 }
+                "selfVersion" -> {
+                    val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+                    val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+                    result.success("${pi.versionName ?: "?"} ($code)")
+                }
                 "sdkInt" -> result.success(Build.VERSION.SDK_INT)
                 "canInstall" -> result.success(
                     Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ctx.packageManager.canRequestPackageInstalls()

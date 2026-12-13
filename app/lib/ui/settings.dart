@@ -1,3 +1,4 @@
+import 'package:dl_installer/dl_installer.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,11 +16,13 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   String? _npub;
+  String? _version;
 
   @override
   void initState() {
     super.initState();
     widget.state.vault.keys().then((k) => setState(() => _npub = k?.npub));
+    PlatformInstaller.instance.selfVersion().then((v) => mounted ? setState(() => _version = v) : null);
   }
 
   Future<void> _toggleBiometric(bool v) async {
@@ -88,6 +91,11 @@ class _SettingsPageState extends State<SettingsPage> {
             title: const Text('Pedir biometria ao abrir'),
             value: s.prefs.biometricLock,
             onChanged: _toggleBiometric,
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('Versão do app'),
+            subtitle: Text(_version ?? '…'),
           ),
           const Divider(),
           ListTile(
